@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+build/
+*.log
+AppData/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example

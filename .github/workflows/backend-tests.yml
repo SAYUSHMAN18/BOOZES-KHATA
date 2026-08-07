@@ -1,0 +1,43 @@
+name: Backend tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ENVIRONMENT: development
+      USE_MEMORY_DB: "1"
+      JWT_SECRET: ci-test-secret-not-for-production
+      EXPO_PUBLIC_BACKEND_URL: http://localhost:8001
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install -r requirements_prod.txt pytest requests
+
+      - name: Start API server
+        run: |
+          nohup uvicorn server:app --host 0.0.0.0 --port 8001 > server.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8001/api/ && break
+            sleep 1
+          done
+
+      - name: Run tests
+        run: pytest tests/ -v
+
+      - name: Show server log on failure
+        if: failure()
+        run: cat server.log
