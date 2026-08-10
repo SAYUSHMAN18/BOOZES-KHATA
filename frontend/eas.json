@@ -21,7 +21,7 @@
         "EXPO_PUBLIC_BACKEND_URL": "https://darubahi-v2.onrender.com"
       },
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"
       }
     }
   },
